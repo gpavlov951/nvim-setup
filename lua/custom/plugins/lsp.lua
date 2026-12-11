@@ -123,8 +123,7 @@ return {
 				},
 			})
 
-			local capabilities = require("blink.cmp").get_lsp_capabilities()
-
+			-- blink.cmp injects its capabilities into vim.lsp.config("*") automatically (nvim 0.11+)
 			local servers = {
 				lua_ls = {
 					settings = {
@@ -145,23 +144,16 @@ return {
 			})
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
+			-- mason-lspconfig v2: `handlers` removed; use vim.lsp.config + automatic_enable
+			for name, cfg in pairs(servers) do
+				vim.lsp.config(name, cfg)
+			end
+
 			require("mason-lspconfig").setup({
 				ensure_installed = {},
-				automatic_installation = false,
-				handlers = {
-					function(server_name)
-						if server_name == "ts_ls" then
-							return -- skip, using typescript-tools instead
-						end
-						local server = servers[server_name] or {}
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
-				},
+				-- ts_ls: using typescript-tools instead; stylua: run via conform
+				automatic_enable = { exclude = { "ts_ls", "stylua" } },
 			})
-
-			-- Disable ts_ls to prevent duplicate with typescript-tools
-			vim.lsp.enable("ts_ls", false)
 		end,
 	},
 
@@ -169,7 +161,7 @@ return {
 	{
 		"pmizio/typescript-tools.nvim",
 		ft = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
-		dependencies = { "nvim-lua/plenary.nvim", "neovim/nvim-lspconfig" },
+		dependencies = { "nvim-lua/plenary.nvim" },
 		keys = {
 			{ "<leader>ai", "<cmd>TSToolsAddMissingImports<cr>", desc = "[A]dd missing [i]mports" },
 		},
