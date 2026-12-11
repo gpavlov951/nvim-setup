@@ -9,6 +9,7 @@ return {
 	lazy = false,
 	keys = {
 		{ "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Toggle file [E]xplorer" },
+		{ "<leader>E", "<cmd>Neotree reveal<CR>", desc = "Reveal file in [E]xplorer" },
 	},
 	init = function()
 		vim.api.nvim_create_autocmd("VimEnter", {
@@ -39,6 +40,12 @@ return {
 			window = {
 				mappings = {
 					["<leader>e"] = "close_window",
+					["gy"] = function(state)
+						local node = state.tree:get_node()
+						local path = vim.fn.fnamemodify(node:get_id(), ":~:.")
+						vim.fn.setreg("+", path)
+						vim.notify("Copied: " .. path)
+					end,
 				},
 			},
 		},
